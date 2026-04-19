@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "02bd8e78-a472-46ec-82fb-b758ea3a8256",
+    "title": "Local Hub Data",
+    "description": "Data stored in JSON file",
+    "category": "Other",
+    "tags": [],
+    "format": "CSV",
+    "source": "User Uploaded",
+    "sourceUrl": "",
+    "downloadUrl": "",
+    "fileKey": "",
+    "fileSize": 0,
+    "likes": 0,
+    "saves": 0,
+    "createdAt": "2026-04-18T22:16:34.260Z"
+  },
+  {
+    "_id": "c32f8a21-5728-4519-b1be-7685133137c9",
+    "title": "Local Hub Data",
+    "description": "Data stored in JSON file",
+    "category": "Other",
+    "tags": [],
+    "format": "CSV",
+    "source": "User Uploaded",
+    "sourceUrl": "",
+    "downloadUrl": "",
+    "fileKey": "",
+    "fileSize": 0,
+    "likes": 0,
+    "saves": 0,
+    "createdAt": "2026-04-18T22:18:09.335Z"
+  }
+]
