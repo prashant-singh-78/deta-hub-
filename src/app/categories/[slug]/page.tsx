@@ -55,8 +55,8 @@ const CategoryPage = () => {
 
         // Combine API results and mock results, removing duplicates by ID
         const combined = [...apiDatasets];
-        mockFiltered.forEach(m => {
-          if (!combined.some(c => (c._id || c.id) === (m._id || m.id))) {
+        mockFiltered.forEach((m: any) => {
+          if (!combined.some((c: any) => (c.id || c._id) === (m.id || m._id))) {
             combined.push(m);
           }
         });
