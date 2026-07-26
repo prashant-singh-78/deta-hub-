@@ -1,55 +1,97 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import axios from 'axios';
+import {
+  ArrowLeft,
+  Database,
+  ExternalLink,
+  Globe,
+  Loader2,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import DatasetCard from '@/components/DatasetCard';
-import { Search, Globe, ExternalLink, Filter, Database, Loader2, Sparkles, MessageSquare, ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
-import axios from 'axios';
 
-const SearchPage = () => {
+const SearchContent = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
+
   const query = searchParams.get('q') || '';
+
   const [results, setResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const externalPlatforms = [
-    { name: 'Kaggle', url: `https://www.kaggle.com/search?q=${query}`, icon: <Database className="w-5 h-5 text-[#20BEFF]" /> },
-    { name: 'Hugging Face', url: `https://huggingface.co/datasets?search=${query}`, icon: <Sparkles className="w-5 h-5 text-[#FFD21E]" /> },
-    { name: 'Google Dataset Search', url: `https://datasetsearch.research.google.com/search?query=${query}`, icon: <Globe className="w-5 h-5 text-[#4285F4]" /> },
-    { name: 'Papers with Code', url: `https://paperswithcode.com/datasets?q=${query}`, icon: <ExternalLink className="w-5 h-5 text-[#FF3366]" /> },
-    { name: 'Data.gov', url: `https://catalog.data.gov/dataset?q=${query}`, icon: <Globe className="w-5 h-5 text-[#005288]" /> },
-    { name: 'UCI ML Repository', url: `https://archive.ics.uci.edu/datasets?search=${query}`, icon: <Database className="w-5 h-5 text-accent" /> },
+    {
+      name: 'Kaggle',
+      url: `https://www.kaggle.com/search?q=${encodeURIComponent(query)}`,
+      icon: <Database className="w-5 h-5 text-[#20BEFF]" />,
+    },
+    {
+      name: 'Hugging Face',
+      url: `https://huggingface.co/datasets?search=${encodeURIComponent(query)}`,
+      icon: <Sparkles className="w-5 h-5 text-[#FFD21E]" />,
+    },
+    {
+      name: 'Google Dataset Search',
+      url: `https://datasetsearch.research.google.com/search?query=${encodeURIComponent(query)}`,
+      icon: <Globe className="w-5 h-5 text-[#4285F4]" />,
+    },
+    {
+      name: 'Papers with Code',
+      url: `https://paperswithcode.com/datasets?q=${encodeURIComponent(query)}`,
+      icon: <ExternalLink className="w-5 h-5 text-[#FF3366]" />,
+    },
+    {
+      name: 'Data.gov',
+      url: `https://catalog.data.gov/dataset?q=${encodeURIComponent(query)}`,
+      icon: <Globe className="w-5 h-5 text-[#005288]" />,
+    },
+    {
+      name: 'UCI ML Repository',
+      url: `https://archive.ics.uci.edu/datasets?search=${encodeURIComponent(query)}`,
+      icon: <Database className="w-5 h-5 text-accent" />,
+    },
   ];
 
   useEffect(() => {
-    if (query) {
-      fetchLocalResults();
-    }
-  }, [query]);
+    const fetchLocalResults = async () => {
+      if (!query) {
+        setResults([]);
+        setIsLoading(false);
+        return;
+      }
 
-  const fetchLocalResults = async () => {
-    setIsLoading(true);
-    try {
-      const response = await axios.get(`/api/datasets?search=${query}`);
-      setResults(response.data.data);
-    } catch (error) {
-      console.error('Search failed:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      setIsLoading(true);
+
+      try {
+        const response = await axios.get(
+          `/api/datasets?search=${encodeURIComponent(query)}`
+        );
+
+        setResults(response.data.data || []);
+      } catch (error) {
+        console.error('Search failed:', error);
+        setResults([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchLocalResults();
+  }, [query]);
 
   return (
     <main className="min-h-screen">
       <Navbar />
 
       <div className="pt-32 pb-20 px-6 max-w-7xl mx-auto">
-        {/* Back Button */}
-        <button 
+        <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-10 group"
         >
@@ -57,19 +99,19 @@ const SearchPage = () => {
           <span className="font-bold text-sm">Back to home</span>
         </button>
 
-        {/* Search Status */}
         <div className="mb-12">
           <h1 className="text-4xl font-bold font-space mb-2 flex items-center gap-4">
             <Search className="w-8 h-8 text-primary" />
-            Results for "{query}"
+            Results for &quot;{query}&quot;
           </h1>
+
           <p className="text-muted-foreground">
-            We found {results.length} results in our internal database and categorized links to global repositories.
+            We found {results.length} results in our internal database and
+            categorized links to global repositories.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-          {/* Main Results */}
           <div className="lg:col-span-3">
             <h2 className="text-xl font-bold font-space mb-6 flex items-center gap-3">
               <Database className="w-5 h-5 text-primary" />
@@ -84,16 +126,16 @@ const SearchPage = () => {
             ) : results.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {results.map((d) => (
-                  <DatasetCard 
-                    key={d._id}
-                    id={d._id}
+                  <DatasetCard
+                    key={d._id || d.id}
+                    id={d._id || d.id}
                     title={d.title}
                     description={d.description}
                     category={d.category}
-                    likes={d.likes}
-                    saves={d.saves}
+                    likes={d.likes || 0}
+                    saves={d.saves || 0}
                     views={d.views || 0}
-                    tags={d.tags}
+                    tags={d.tags || []}
                     source={d.source}
                     imageUrl={d.imageUrl}
                     format={d.format}
@@ -103,24 +145,28 @@ const SearchPage = () => {
             ) : (
               <div className="glass-card p-12 rounded-[2rem] text-center border-dashed border-2 border-border/50">
                 <Search className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-lg font-bold mb-2">No local results found</h3>
+
+                <h3 className="text-lg font-bold mb-2">
+                  No local results found
+                </h3>
+
                 <p className="text-muted-foreground text-sm">
-                  Try adjusting your keywords or explore our global platform links on the right.
+                  Try adjusting your keywords or explore our global platform
+                  links on the right.
                 </p>
               </div>
             )}
           </div>
 
-          {/* External Platforms Sidebar */}
           <div className="space-y-6">
             <h2 className="text-xl font-bold font-space mb-6 flex items-center gap-3">
               <Globe className="w-5 h-5 text-secondary" />
               Search Elsewhere
             </h2>
-            
+
             <div className="space-y-3">
               {externalPlatforms.map((platform) => (
-                <a 
+                <a
                   key={platform.name}
                   href={platform.url}
                   target="_blank"
@@ -131,8 +177,12 @@ const SearchPage = () => {
                     <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 group-hover:bg-primary/10 transition-colors">
                       {platform.icon}
                     </div>
-                    <span className="font-bold text-sm">{platform.name}</span>
+
+                    <span className="font-bold text-sm">
+                      {platform.name}
+                    </span>
                   </div>
+
                   <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                 </a>
               ))}
@@ -143,8 +193,11 @@ const SearchPage = () => {
                 <Sparkles className="w-5 h-5" />
                 <span className="font-bold text-sm">Smart Suggestion</span>
               </div>
+
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Researchers often find better results on <strong>Kaggle</strong> for CSV data and <strong>Hugging Face</strong> for large language models.
+                Researchers often find better results on{' '}
+                <strong>Kaggle</strong> for CSV data and{' '}
+                <strong>Hugging Face</strong> for large language models.
               </p>
             </div>
           </div>
@@ -153,6 +206,23 @@ const SearchPage = () => {
 
       <Footer />
     </main>
+  );
+};
+
+const SearchPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center">
+          <div className="flex items-center gap-3">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading search results...</span>
+          </div>
+        </main>
+      }
+    >
+      <SearchContent />
+    </Suspense>
   );
 };
 

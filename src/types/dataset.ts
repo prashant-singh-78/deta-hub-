@@ -4,6 +4,7 @@ export enum DatasetSource {
   GOOGLE = 'Google Dataset Search',
   UCI = 'UCI ML Repository',
   DATA_GOV = 'Data.gov',
+  GOVERNMENT = 'Government',
   AWS = 'AWS Open Data',
   MICROSOFT = 'Microsoft Research',
   PAPERS_WITH_CODE = 'Papers with Code',
@@ -14,6 +15,7 @@ export enum DatasetSource {
   WORLD_BANK = 'World Bank',
   EUROSTAT = 'Eurostat',
   NOAA = 'NOAA',
+  OUR_WORLD_IN_DATA = 'Our World in Data',
   USER = 'User Uploaded'
 }
 

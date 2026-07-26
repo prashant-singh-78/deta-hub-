@@ -47,7 +47,7 @@ const UploadPage = () => {
       Object.entries(formData).forEach(([key, value]) => {
         if (key === 'tags') {
           data.append(key, JSON.stringify(value));
-        } else {
+        } else if (typeof value === 'string') {
           data.append(key, value);
         }
       });

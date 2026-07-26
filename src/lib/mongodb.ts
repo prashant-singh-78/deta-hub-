@@ -41,9 +41,9 @@ async function dbConnect() {
     };
 
     console.log('Connecting to MongoDB...');
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+    cached.promise = mongoose.connect(MONGODB_URI, opts).then((m) => {
       console.log('Successfully connected to MongoDB');
-      return mongoose;
+      return m.connection;
     });
   }
 

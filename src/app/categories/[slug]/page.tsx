@@ -154,6 +154,7 @@ const CategoryPage = () => {
                                 category={d.category}
                                 likes={d.likes}
                                 saves={d.saves}
+                                views={d.views || 0}
                                 tags={d.tags}
                                 source={d.source}
                                 imageUrl={d.imageUrl}
